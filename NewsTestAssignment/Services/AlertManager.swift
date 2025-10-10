@@ -9,20 +9,22 @@
 import SwiftUI
 import Combine
 
+protocol AlertPresenting {
+    func showAlert(_ data: AlertData)
+    func showSomethingWentWrongAlert()
+    func showNoInternetConnectionAlert()
+    func showUnblockAlert(action: @escaping () -> Void)
+}
+
 class AlertManager: ObservableObject {
-    @Published var isPresented: Bool = false
-    @Published var alertData: AlertData? {
-        didSet {
-            isPresented = alertData != nil
-        }
-    }
-    
+    @Published var alertData: AlertData?
+}
+
+extension AlertManager: AlertPresenting {
     func showAlert(_ data: AlertData) {
         alertData = data
     }
-}
-
-extension AlertManager {
+    
     func showSomethingWentWrongAlert() {
         alertData = AlertData(
             title: "Something Went Wrong",
@@ -37,7 +39,7 @@ extension AlertManager {
         )
     }
     
-    func openUnblockAlert(action: @escaping () -> Void) {
+    func showUnblockAlert(action: @escaping () -> Void) {
         alertData = AlertData(
             title: "Do you want to unblock?",
             message: "Confirm to unblock this news source",

@@ -11,11 +11,17 @@ import Combine
 @main
 struct NewsTestAssignmentApp: App {
     @StateObject var alertManager: AlertManager = AlertManager()
-    
+     
     var body: some Scene {
         WindowGroup {
             MainView()
-                .alert(alertManager.alertData?.title ?? "", isPresented: $alertManager.isPresented) {
+                .alert(
+                    alertManager.alertData?.title ?? "",
+                    isPresented: Binding(
+                        get: { alertManager.alertData != nil },
+                        set: { if !$0 { alertManager.alertData = nil } }
+                    )
+                ) {
                     if let primaryButton = alertManager.alertData?.primaryButton {
                         Button(primaryButton.title, role: primaryButton.role, action: primaryButton.action)
                     }
