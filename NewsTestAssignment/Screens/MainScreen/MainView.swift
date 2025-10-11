@@ -45,80 +45,23 @@ struct MainView: View {
                                 .tag(Tab.blocked)
                         }
                         .pickerStyle(.segmented)
-                        .padding(.horizontal)
                                                 
                         switch selectedTab {
                         case .all:
-                            LazyVStack(spacing: Constants.Spacing.s8) {
-                                ForEach(vm.items) { item in
-                                    switch item {
-                                    case .article(let article):
-                                        ArticleCell(article: article) {
-                                            vm.openLink(article.webUrl)
-                                        } onFavouriteTap: {
-                                            vm.toggleFavourite(article)
-                                        } onBlockTap: {
-                                            vm.showBlockAlert(article: article)
-                                        }
-                                    case .ad(let ad):
-                                        AdCell(ad: ad) {
-                                            navigationManager.navigate(to: .ad(ad), type: ad.navigation)
-                                        }
-                                    }
-                                }
-                                
-                                ProgressView()
-                                    .frame(width: Constants.IconSize.is32.width, height: Constants.IconSize.is32.height)
-                                    .padding(.top)
-                                    .onAppear {
-                                        Task {
-                                            await vm.fetchNextPage()
-                                        }
-                                    }
-                            }
-                            .padding(.horizontal)
-                           
+                            AllSectionView()
                         case .favourites:
-                            LazyVStack {
-                                ForEach(vm.favourites) { article in
-                                    ArticleCell(article: article, shouldBeDisabled: false) {
-                                        vm.openLink(article.webUrl)
-                                    } onFavouriteTap: {
-                                        vm.toggleFavourite(article)
-                                    } onBlockTap: {
-                                        alertManager.showBlockAlert(isBlock: !article.isBlocked) {
-                                            vm.toggleBlock(article)
-                                        }
-                                    }
-                                }
-                            }
-                            .padding(.horizontal)
-                            
+                            FavouritesSectionView()
                         case .blocked:
-                            LazyVStack {
-                                ForEach(vm.blocked) { article in
-                                    ArticleCell(article: article, shouldBeDisabled: false) {
-                                        vm.openLink(article.webUrl)
-                                    } onFavouriteTap: {
-                                        vm.toggleFavourite(article)
-                                    } onBlockTap: {
-                                        alertManager.showBlockAlert(isBlock: !article.isBlocked) {
-                                            vm.toggleBlock(article)
-                                        }
-                                    }
-                                }
-                            }
-                            .padding(.horizontal)
+                            BlockedSectionView()
                         }
                     }
+                    .padding(.horizontal)
                 }
                 .refreshable {
-                    vm.resetFeed()
                     Task {
                         await vm.fetchCells()
                     }
                 }
-                
                 .task {
                     await vm.fetchCells()
                 }
@@ -126,9 +69,124 @@ struct MainView: View {
             }
         }
     }
+    
+    @ViewBuilder
+    func AllSectionView() -> some View {
+        if vm.isLoading {
+            ProgressView()
+        } else {
+            if vm.items.isEmpty {
+                VStack(spacing: Constants.Spacing.s8) {
+                    Image(systemName: "exclamationmark.circle.fill")
+                        .resizable()
+                        .frame(width: Constants.IconSize.is40.width, height: Constants.IconSize.is40.height)
+                        .foregroundStyle(AppColors.blue)
+                    
+                    Text("No Results")
+                        .font(AppFonts.systemBold17)
+                        .foregroundStyle(AppColors.darkBlue)
+                    
+                    
+                    CustomButton(title: "Refresh") {
+                        Task {
+                            await vm.fetchCells()
+                        }
+                    }
+                }
+            } else {
+                LazyVStack(spacing: Constants.Spacing.s8) {
+                    ForEach(vm.items) { item in
+                        switch item {
+                        case .article(let article):
+                            ArticleCell(article: article) {
+                                vm.openLink(article.webUrl)
+                            } onFavouriteTap: {
+                                vm.toggleFavourite(article)
+                            } onBlockTap: {
+                                vm.showBlockAlert(article: article)
+                            }
+                        case .ad(let ad):
+                            AdCell(ad: ad) {
+                                navigationManager.navigate(to: .ad(ad), type: ad.navigation)
+                            }
+                        }
+                    }
+                    
+                    ProgressView()
+                        .frame(width: Constants.IconSize.is32.width, height: Constants.IconSize.is32.height)
+                        .padding(.top)
+                        .onAppear {
+                            Task {
+                                await vm.fetchNextPage()
+                            }
+                        }
+                }
+            }
+        }
+    }
+    
+    @ViewBuilder
+    func BlockedSectionView() -> some View {
+        if vm.blocked.isEmpty {
+            VStack(spacing: Constants.Spacing.s8) {
+                Image(systemName: "nosign")
+                    .resizable()
+                    .frame(width: Constants.IconSize.is40.width, height: Constants.IconSize.is40.height)
+                    .foregroundStyle(AppColors.blue)
+                
+                Text("No Blocked News")
+                    .font(AppFonts.systemBold17)
+                    .foregroundStyle(AppColors.darkBlue)
+            }
+        } else {
+            LazyVStack {
+                ForEach(vm.blocked) { article in
+                    ArticleCell(article: article, shouldBeDisabled: false) {
+                        vm.openLink(article.webUrl)
+                    } onFavouriteTap: {
+                        vm.toggleFavourite(article)
+                    } onBlockTap: {
+                        alertManager.showBlockAlert(isBlock: !article.isBlocked) {
+                            vm.toggleBlock(article)
+                        }
+                    }
+                }
+            }
+        }
+    }
+    
+    @ViewBuilder
+    func FavouritesSectionView() -> some View {
+        if vm.favourites.isEmpty {
+            VStack(spacing: Constants.Spacing.s8) {
+                Image(systemName: "heart.circle.fill")
+                    .resizable()
+                    .frame(width: Constants.IconSize.is40.width, height: Constants.IconSize.is40.height)
+                    .foregroundStyle(AppColors.blue)
+                
+                Text("No Favourite News")
+                    .font(AppFonts.systemBold17)
+                    .foregroundStyle(AppColors.darkBlue)
+            }
+        } else {
+            LazyVStack {
+                ForEach(vm.favourites) { article in
+                    ArticleCell(article: article, shouldBeDisabled: false) {
+                        vm.openLink(article.webUrl)
+                    } onFavouriteTap: {
+                        vm.toggleFavourite(article)
+                    } onBlockTap: {
+                        alertManager.showBlockAlert(isBlock: !article.isBlocked) {
+                            vm.toggleBlock(article)
+                        }
+                    }
+                }
+            }
+        }
+    }
 }
 
-//#Preview {
-//    MainView(vm: MainViewModel(alertManager: AlertManager()))
-//    
-//}
+#Preview {
+    MainView(vm: MainViewModel(alertManager: AlertManager()))
+    
+}

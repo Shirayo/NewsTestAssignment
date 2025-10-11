@@ -35,34 +35,8 @@ struct AdCell: View {
                     .padding(.top, Constants.Padding.p8)
             }
             
-            Button {
+            CustomButton(title: ad.buttonTitle, buttonIconSystemName: ad.buttonSymbol) {
                 onButtonTap()
-            } label: {
-                HStack {
-                    Spacer()
-                        .frame(width: iconSize.width, height: iconSize.height)
-                    
-                    Spacer()
-                    
-                    Text(ad.buttonTitle)
-                        .font(AppFonts.systemBold17)
-                        .foregroundStyle(AppColors.white)
-                    
-                    Spacer()
-                    
-                    if let buttonSymbol = ad.buttonSymbol {
-                        Image(systemName: buttonSymbol)
-                            .frame(width: iconSize.width, height: iconSize.height)
-                            .foregroundStyle(AppColors.white)
-                    } else {
-                        Spacer()
-                            .frame(width: iconSize.width, height: iconSize.height)
-                    }
-                }
-                .padding(.vertical, Constants.Padding.p12)
-                .padding(.horizontal, Constants.Padding.p16)
-                .background(AppColors.blue)
-                .cornerRadius(Constants.CornreRadius.r4)
             }
             .padding(.top, Constants.Padding.p12)
         }

@@ -13,6 +13,7 @@ final class MainViewModel: ObservableObject {
     @Published var items: [FeedItem] = []
     @Published var blocked: [Article] = []
     @Published var favourites: [Article] = []
+    @Published var isLoading: Bool = true
     var page = 1
     var newsService: NewsServiceProtocol
     var adsService: AdSserviceProtocol
@@ -49,18 +50,29 @@ final class MainViewModel: ObservableObject {
     }
     
     func fetchCells() async {
+        changeLoadingState(to: true)
+        resetFeed()
         do {
             async let newsTask = newsService.fetchNews(page: page)
             async let adsTask = adsService.fetchAds()
             let (news, ads) = try await (newsTask, adsTask)
-            
+
             let filterdNews = syncNewsWithClient(news: news.response.results)
             distributeFeed(news: filterdNews, ads: ads.results)
+            
+            changeLoadingState(to: false)
+            
         } catch(let error as NetworkError) {
             alertManager.showAlert(.init(title: "Error", message: error.errorDescription))
         }
         catch {
             alertManager.showAlert(.init(title: "Error", message: LocalizedStringKey(error.localizedDescription)))
+        }
+    }
+    
+    func changeLoadingState(to value: Bool) {
+        withAnimation {
+            isLoading = value
         }
     }
     
