@@ -33,7 +33,7 @@ struct MainView: View {
                     .edgesIgnoringSafeArea(.all)
                 
                 ScrollView {
-                    VStack(spacing: 16) {
+                    VStack(spacing: Constants.Spacing.s16) {
                         Picker("", selection: $selectedTab) {
                             Text(Tab.all.rawValue)
                                 .tag(Tab.all)
@@ -49,7 +49,7 @@ struct MainView: View {
                                                 
                         switch selectedTab {
                         case .all:
-                            LazyVStack(spacing: 8) {
+                            LazyVStack(spacing: Constants.Spacing.s8) {
                                 ForEach(vm.items) { item in
                                     switch item {
                                     case .article(let article):
@@ -68,11 +68,11 @@ struct MainView: View {
                                 }
                                 
                                 ProgressView()
-                                    .frame(width: 32, height: 32)
+                                    .frame(width: Constants.IconSize.is32.width, height: Constants.IconSize.is32.height)
                                     .padding(.top)
                                     .onAppear {
                                         Task {
-                                            await vm.loadMore()
+                                            await vm.fetchNextPage()
                                         }
                                     }
                             }

@@ -99,18 +99,22 @@ final class MainViewModel: ObservableObject {
         page = 1
     }
     
-    func loadMore() async {
+    func fetchNextPage() async {
         guard !items.isEmpty else { return }
         page += 1
         print("loading page \(page)")
         do {
             let news = try await newsService.fetchNews(page: page)
             let filterdNews = syncNewsWithClient(news: news.response.results)
-            filterdNews.forEach { items.append(.article($0)) }
-        } catch(_ as NetworkError) {
-            
+            filterdNews.forEach { article in
+                if !items.contains(where: { $0.id == article.id }) {
+                    items.append(.article(article))
+                }
+            }
+        } catch(let error as NetworkError) {
+            alertManager.showAlert(.init(title: "Error", message: error.errorDescription))
         } catch {
-            
+            alertManager.showAlert(.init(title: "Error", message: LocalizedStringKey(error.localizedDescription)))
         }
     }
     

@@ -11,6 +11,9 @@ struct AdView: View {
     @Environment(\.dismiss) private var dismiss
     var adItem: AdItem
     
+    private let closeButtonSize = Constants.IconSize.is20
+    private let titleImageSize = Constants.IconSize.is40
+    
     init(_ adItem: AdItem) {
         self.adItem = adItem
     }
@@ -24,7 +27,7 @@ struct AdView: View {
                     } label: {
                         Image(systemName: "xmark")
                             .resizable()
-                            .frame(width: 20, height: 20)
+                            .frame(width: closeButtonSize.width, height: closeButtonSize.height)
                             .padding(2)
                             .foregroundStyle(AppColors.blue)
                     }
@@ -38,18 +41,18 @@ struct AdView: View {
             if let systemImage = adItem.titleSymbol {
                 Image(systemName: systemImage)
                     .resizable()
-                    .frame(width: 40, height: 40)
+                    .frame(width: titleImageSize.width, height: titleImageSize.height)
                     .padding(4)
                     .foregroundStyle(AppColors.blue)
             }
             
             Text(adItem.title)
-                .font(.system(size: 17, weight: .bold))
+                .font(AppFonts.systemBold17)
                 .foregroundStyle(AppColors.darkBlue)
             
             if let subtitle = adItem.subtitle {
                 Text(subtitle)
-                    .font(.system(size: 15, weight: .medium))
+                    .font(AppFonts.systemMedium15)
                     .foregroundStyle(AppColors.grayBlue)
             }
             

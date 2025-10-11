@@ -15,22 +15,26 @@ struct ArticleCell: View {
     var onFavouriteTap: (() -> Void)
     var onBlockTap: (() -> Void)
     
+    private let newsRectSize: CGSize = .init(width: 90, height: 80)
+    private let newsIconSize: CGSize = .init(width: 24, height: 20)
+    private let menuIconSize: CGSize = Constants.IconSize.is20
+    
     var body: some View {
         HStack(alignment: .top) {
-            RoundedRectangle(cornerRadius: 4)
+            RoundedRectangle(cornerRadius: Constants.CornreRadius.r4)
                 .fill(AppColors.lightGray)
-                .frame(width: 90, height: 80)
+                .frame(width: newsRectSize.width, height: newsRectSize.height)
                 .overlay {
                     Image(systemName: "newspaper.fill")
                         .resizable()
-                        .frame(width: 24, height: 20)
+                        .frame(width: newsIconSize.width, height: newsIconSize.height)
                         .scaledToFit()
                         .foregroundStyle(AppColors.blue)
                 }
             
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: Constants.Spacing.s8) {
                 Text(article.webTitle)
-                    .font(.system(size: 17, weight: .bold))
+                    .font(AppFonts.systemBold17)
                     .foregroundStyle(AppColors.darkBlue)
                 
                 HStack {
@@ -65,19 +69,19 @@ struct ArticleCell: View {
             } label: {
                 Image(systemName: "ellipsis.circle")
                     .resizable()
-                    .frame(width: 20, height: 20)
+                    .frame(width: menuIconSize.width, height: menuIconSize.height)
                     .scaledToFit()
                     .foregroundStyle(AppColors.grayBlue)
-                    .padding(2)
+                    .padding(Constants.Padding.p2)
             }
         }
-        .padding(12)
+        .padding(Constants.Padding.p12)
         .background(AppColors.white)
-        .cornerRadius(8)
-        
-        .blur(radius: article.isBlocked && shouldBeDisabled ? 5 : 0)
+        .cornerRadius(Constants.CornreRadius.r8)
+        .blur(radius: article.isBlocked && shouldBeDisabled ? 6 : 0)
         .overlay {
             Text(article.isBlocked && shouldBeDisabled ? "Blocked" : "")
+                .font(AppFonts.systemBold17)
         }
         .onTapGesture {
            onCellTap()
