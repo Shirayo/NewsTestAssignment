@@ -59,7 +59,7 @@ struct MainView: View {
                 }
                 .refreshable {
                     Task {
-                        await vm.fetchCells()
+                        await vm.fetchCells(showLoading: true)
                     }
                 }
                 .task {
@@ -89,7 +89,7 @@ struct MainView: View {
                     
                     CustomButton(title: "Refresh") {
                         Task {
-                            await vm.fetchCells()
+                            await vm.fetchCells(showLoading: true)
                         }
                     }
                 }

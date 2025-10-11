@@ -49,9 +49,13 @@ final class MainViewModel: ObservableObject {
         
     }
     
-    func fetchCells() async {
-        changeLoadingState(to: true)
-        resetFeed()
+    func fetchCells(showLoading: Bool = false) async {
+        if showLoading {
+            changeLoadingState(to: true)
+            resetFeed()
+        } else {
+            resetPage()
+        }
         do {
             async let newsTask = newsService.fetchNews(page: page)
             async let adsTask = adsService.fetchAds()
@@ -61,7 +65,6 @@ final class MainViewModel: ObservableObject {
             distributeFeed(news: filterdNews, ads: ads.results)
             
             changeLoadingState(to: false)
-            
         } catch(let error as NetworkError) {
             alertManager.showAlert(.init(title: "Error", message: error.errorDescription))
         }
@@ -106,11 +109,15 @@ final class MainViewModel: ObservableObject {
         }
     }
     
-    func resetFeed() {
+    private func resetFeed() {
         items = []
-        page = 1
+        resetPage()
     }
     
+    private func resetPage() {
+        page = 1
+    }
+        
     func fetchNextPage() async {
         guard !items.isEmpty else { return }
         page += 1
