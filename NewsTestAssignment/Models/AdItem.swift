@@ -9,7 +9,7 @@ struct AdResponse: Codable {
     var results: [AdItem]
 }
 
-struct AdItem: Codable, Identifiable {
+struct AdItem: Codable, Identifiable, Equatable, Hashable {
     let id: Int
     let title: String
     let titleSymbol: String?

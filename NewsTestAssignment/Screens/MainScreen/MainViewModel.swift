@@ -7,12 +7,17 @@
 
 import Foundation
 import Combine
+import SwiftUI
 
 final class MainViewModel: ObservableObject {
     @Published var items: [FeedItem] = []
+    @Published var blocked: [Article] = []
+    @Published var favourites: [Article] = []
     var page = 1
-    var newsService = NewsService()
-    var adsService = AdsService()
+    var newsService: NewsServiceProtocol
+    var adsService: AdSserviceProtocol
+    var storageService: NewsStorageProtocol
+    var alertManager: AlertManagerProtocol
     
     enum FeedItem: Identifiable {
         case article(Article)
@@ -28,15 +33,64 @@ final class MainViewModel: ObservableObject {
         }
     }
     
+    init(
+        newsService: NewsServiceProtocol = NewsService(),
+        adsService: AdSserviceProtocol = AdsService(),
+        storageService: NewsStorageProtocol = NewsStorage(),
+        alertManager: AlertManagerProtocol
+    ) {
+        self.newsService = newsService
+        self.adsService = adsService
+        self.storageService = storageService
+        self.alertManager = alertManager
+        self.favourites = storageService.getFavourites()
+        self.blocked = storageService.getBlocked()
+        
+    }
+    
     func fetchCells() async {
         do {
-            let news = try await newsService.fetchNews()
-            var ads = try await adsService.fetchAds()
-            distributeFeed(news: news.response.results, ads: &ads.results)
-        } catch(_ as NetworkError) {
+            async let newsTask = newsService.fetchNews(page: page)
+            async let adsTask = adsService.fetchAds()
+            let (news, ads) = try await (newsTask, adsTask)
             
-        } catch {
-            
+            let filterdNews = syncNewsWithClient(news: news.response.results)
+            distributeFeed(news: filterdNews, ads: ads.results)
+        } catch(let error as NetworkError) {
+            alertManager.showAlert(.init(title: "Error", message: error.errorDescription))
+        }
+        catch {
+            alertManager.showAlert(.init(title: "Error", message: LocalizedStringKey(error.localizedDescription)))
+        }
+    }
+    
+    func toggleFavourite(_ article: Article) {
+        storageService.toggleFavourite(article)
+        if let index = items.firstIndex(where: { $0.id == article.id}) {
+            var copy = article
+            copy.isFavourite = storageService.isFavourite(article.id)
+            withAnimation {
+                items[index] = .article(copy)
+            }
+        }
+        withAnimation {
+            favourites = storageService.getFavourites()
+            blocked = storageService.getBlocked()
+        }
+    }
+    
+    func toggleBlock(_ article: Article) {
+        storageService.toggleBlocked(article)
+        if let index = items.firstIndex(where: { $0.id == article.id}) {
+            var copy = article
+            copy.isBlocked = storageService.isBlocked(article.id)
+            withAnimation {
+                items[index] = .article(copy)
+            }
+        }
+        withAnimation {
+            favourites = storageService.getFavourites()
+            blocked = storageService.getBlocked()
         }
     }
     
@@ -51,21 +105,55 @@ final class MainViewModel: ObservableObject {
         print("loading page \(page)")
         do {
             let news = try await newsService.fetchNews(page: page)
-            news.response.results.forEach { items.append(.article($0)) }
+            let filterdNews = syncNewsWithClient(news: news.response.results)
+            filterdNews.forEach { items.append(.article($0)) }
         } catch(_ as NetworkError) {
             
         } catch {
             
-        }    }
+        }
+    }
     
-    private func distributeFeed(news: [Article], ads: inout [AdItem]) {
-        for index in 0..<news.count {
-            if index % 3 == 2, let ad = ads.first  {
-                items.append(.ad(ad))
-                ads.removeFirst()
-            } else {
-                items.append(.article(news[index]))
+    func showBlockAlert(article: Article) {
+        alertManager.showBlockAlert(isBlock: !article.isBlocked) { [weak self] in
+            self?.toggleBlock(article)
+        }
+    }
+    
+    func openLink(_ webUrl: String) {
+        guard let url = URL(string: webUrl) else {
+            return
+        }
+        UIApplication.shared.open(url) { [weak self] succeed in
+            if !succeed {
+                self?.alertManager.showBrokenLinkAlert()
             }
+        }
+    }
+    
+    private func syncNewsWithClient(news: [Article]) -> [Article] {
+        return news
+            .map {
+                var copy = $0
+                copy.isFavourite = storageService.isFavourite($0.id)
+                copy.isBlocked = storageService.isBlocked($0.id)
+                return copy
+            }
+    }
+    
+    private func distributeFeed(news: [Article], ads: [AdItem]) {
+        var adIndex = 0
+        var itemsToAppend: [FeedItem] = []
+        for index in 0..<news.count {
+            if index % 3 == 2, adIndex < ads.count  {
+                itemsToAppend.append(.ad(ads[adIndex]))
+                adIndex += 1
+            } else {
+                itemsToAppend.append(.article(news[index]))
+            }
+        }
+        withAnimation {
+            items = itemsToAppend
         }
     }
 }

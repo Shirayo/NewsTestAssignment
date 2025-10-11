@@ -13,32 +13,28 @@ protocol AdSserviceProtocol {
 
 class AdsService: AdSserviceProtocol, NetworkDecoding {
     func fetchAds() async throws -> AdResponse {
-        do {
-            guard let request = try RequestBuilder(path: "navigation")
-                .header(["authorization" : "test-test1"])
-                .makeRequest(baseUrl: API.baseURL)
-            else {
-                throw NetworkError.invalidURL
-            }
-            
-            let (data, response) = try await URLSession.shared.data(for: request)
-            
-            guard let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode == 200 else {
-                throw NetworkError.invalidResponse
-            }
-            
-            if let ads: AdResponse = decode(data, as: AdResponse.self) {
-                print("ads fetched successfully")
-                return ads
-            } else if let errorResponse: ErrorResponse = decode(data, as: ErrorResponse.self) {
-                print("decoded error response")
-                throw errorResponse
-            } else {
-                print("uknown error response")
-                throw NetworkError.serverError(statusCode: httpResponse.statusCode)
-            }
-        } catch {
-            throw NetworkError.decodingError(error)
+        guard let request = try RequestBuilder(path: "navigation")
+            .header(["authorization" : "Vasili-Mordus"])
+            .makeRequest(baseUrl: API.baseURL)
+        else {
+            throw NetworkError.invalidURL
         }
+        
+        let (data, response) = try await URLSession.shared.data(for: request)
+        
+        guard let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode == 200 else {
+            throw NetworkError.invalidResponse
+        }
+        
+        if let errorResponse: ErrorResponse = decode(data, as: ErrorResponse.self) {
+            throw NetworkError.serverError(statusCode: errorResponse.error.statusCode, description: errorResponse.error.reason)
+        }
+        
+        guard let ads: AdResponse = decode(data, as: AdResponse.self) else {
+            throw NetworkError.decodingError
+        }
+        
+        print("Ads fetched successfully")
+        return ads
     }
 }
