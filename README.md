@@ -32,7 +32,7 @@
 1. Tests
 3. Visual representation of favourite news
 
-## Things I done differently from assignment
+## Things I've done differently from assignment
 1. Due to simple API, I decided to not filter blocked news from the main page - this will create uncontrollable app behaviour loading pages
 2. In Order to maintain native design and be able to scroll out secmented control and large title, ScrollView is located in top hierarchy and not for each tab
 3. by reason of 2, all "empty state" views are not centered(for now)
