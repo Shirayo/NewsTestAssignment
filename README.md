@@ -26,3 +26,16 @@
 
 1. Clone Repository
 2. Build and launch the project
+
+## Things that I might improve
+1. Refreshing page right after internet connection appeared
+1. Tests
+3. Visual representation of favourite news
+
+## Things I've done differently from assignment
+1. Due to simple API, I decided to not filter blocked news from the main page - this will create uncontrollable app behaviour loading pages
+2. In Order to maintain native design and be able to scroll out secmented control and large title, ScrollView is located in top hierarchy and not for each tab
+3. by reason of 2, all "empty state" views are not centered(for now)
+4. Blur for alerts is implemented but not commented out because it works weirdly with native alert(a small delay between closing alert and blur disappearance)
+5. In "Favourites" Tab if you block article, you can unfavourite until you unblock it. It haven't been discussed but i decided to to make it that way
+6. Ads are showing only on first page. Its not a problem for me to add it on every page if needed.
