@@ -1,11 +1,11 @@
 //
-//  AdItem.swift
+//  AdResponse.swift
 //  NewsTestAssignment
 //
 //  Created by Shirayo on 10/10/2025.
 //
 
-struct AdResponse: Codable {
+struct AdResponseModel: Codable {
     var results: [AdItem]
 }
 

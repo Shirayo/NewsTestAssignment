@@ -7,6 +7,10 @@
 
 import Foundation
 
+enum API {
+    static let baseURL: URL? = URL(string: "https://us-central1-server-side-functions.cloudfunctions.net")
+}
+
 enum Constants {
     enum Padding {
         static let p2: CGFloat = 2

@@ -8,11 +8,11 @@
 import Foundation
 
 protocol AdSserviceProtocol {
-    func fetchAds() async throws -> AdResponse
+    func fetchAds() async throws -> AdResponseModel
 }
 
 class AdsService: AdSserviceProtocol, NetworkDecoding {
-    func fetchAds() async throws -> AdResponse {
+    func fetchAds() async throws -> AdResponseModel {
         guard let request = try RequestBuilder(path: "navigation")
             .header(["authorization" : "Vasili-Mordus"])
             .makeRequest(baseUrl: API.baseURL)
@@ -26,11 +26,11 @@ class AdsService: AdSserviceProtocol, NetworkDecoding {
             throw NetworkError.invalidResponse
         }
         
-        if let errorResponse: ErrorResponse = decode(data, as: ErrorResponse.self) {
+        if let errorResponse: ErrorResponseModel = decode(data, as: ErrorResponseModel.self) {
             throw NetworkError.serverError(statusCode: errorResponse.error.statusCode, description: errorResponse.error.reason)
         }
         
-        guard let ads: AdResponse = decode(data, as: AdResponse.self) else {
+        guard let ads: AdResponseModel = decode(data, as: AdResponseModel.self) else {
             throw NetworkError.decodingError
         }
         

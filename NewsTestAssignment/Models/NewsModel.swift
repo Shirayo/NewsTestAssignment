@@ -7,11 +7,11 @@
 
 import Foundation
 
-struct NewsModel: Codable {
-    var response: NewsResponse
+struct NewsResponseModel: Codable {
+    var response: NewsModel
 }
 
-struct NewsResponse: Codable {
+struct NewsModel: Codable {
     let status: String
     let currentPage: Int
     var results: [Article]

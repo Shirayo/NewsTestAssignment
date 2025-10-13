@@ -9,11 +9,11 @@ import Foundation
 import SwiftUI
 
 protocol NewsServiceProtocol {
-    func fetchNews(page: Int) async throws -> NewsModel
+    func fetchNews(page: Int) async throws -> NewsResponseModel
 }
 
 class NewsService: NewsServiceProtocol, NetworkDecoding {
-    func fetchNews(page: Int = 1) async throws -> NewsModel {
+    func fetchNews(page: Int = 1) async throws -> NewsResponseModel {
         guard let request = try RequestBuilder(path: "guardian")
             .header(["authorization" : "Vasili-Mordus"])
             .httpMethod(.get)
@@ -29,11 +29,11 @@ class NewsService: NewsServiceProtocol, NetworkDecoding {
             throw NetworkError.invalidResponse
         }
         
-        if let errorResponse: ErrorResponse = decode(data, as: ErrorResponse.self) {
+        if let errorResponse: ErrorResponseModel = decode(data, as: ErrorResponseModel.self) {
             throw NetworkError.serverError(statusCode: errorResponse.error.statusCode, description: errorResponse.error.reason)
         }
         
-        guard let news: NewsModel = decode(data, as: NewsModel.self) else {
+        guard let news: NewsResponseModel = decode(data, as: NewsResponseModel.self) else {
             print("Decoding error")
             throw NetworkError.decodingError
         }
@@ -41,24 +41,4 @@ class NewsService: NewsServiceProtocol, NetworkDecoding {
         print("News fetched successfully (page \(page))")
         return news
     }
-}
-
-struct ErrorResponse: Codable, Error {
-    var error: ErrorBody
-}
-
-struct ErrorBody: Codable {
-    var statusCode: Int
-    var reason: String
-}
-
-enum API {
-    static let baseURL: URL? = URL(string: "https://us-central1-server-side-functions.cloudfunctions.net")
-}
-
-enum HTTPMethod: String, Codable {
-    case get = "GET"
-    case post = "POST"
-    case put = "PUT"
-    case delete = "DELETE"
 }
